@@ -10,6 +10,12 @@ class Settings(BaseSettings):
 
     SECRET_KEY: str = ""
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    SMTP_HOST: str = "localhost"
+    SMTP_PORT: int = 1025
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = "noreply@smarthire.local"
+    SMTP_USE_TLS: bool = False
 
     model_config = SettingsConfigDict(
         env_file=".env",

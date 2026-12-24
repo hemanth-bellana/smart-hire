@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-
-from app.api.deps import get_current_user, get_db
+from app.api.deps import get_current_hr_user, get_db
 from app.models.candidate import Candidate
 from app.models.Screening import Screening
 from app.models.user import User
@@ -23,23 +22,6 @@ ALLOWED_RECRUITMENT_STATUSES = {
     "HIRED",
 }
 
-def get_current_hr_user(
-    db: Session,
-    current_user: str,
-):
-    user = (
-        db.query(User)
-        .filter(User.email == current_user)
-        .first()
-    )
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
-    return user
 
 
 
@@ -79,10 +61,8 @@ def list_screening_candidates(
     skill: str | None = None,
     recruitment_status: str | None = None,
     db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
+user: User = Depends(get_current_hr_user),
 ):
-    user = get_current_hr_user(db, current_user)
-
     screening = (
         db.query(Screening)
         .filter(
@@ -150,10 +130,8 @@ def list_screening_candidates(
 def get_candidate(
     candidate_id: int,
     db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
+user: User = Depends(get_current_hr_user),
 ):
-    user = get_current_hr_user(db, current_user)
-
     candidate = (
         db.query(Candidate)
         .join(
@@ -182,9 +160,8 @@ def update_candidate_recruitment_status(
     candidate_id: int,
     payload: RecruitmentStatusUpdate,
     db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
+user: User = Depends(get_current_hr_user),
 ):
-    user = get_current_hr_user(db, current_user)
 
     candidate = get_owned_candidate(
         db,
@@ -224,10 +201,8 @@ def update_candidate_recruitment_status(
 def shortlist_candidate(
     candidate_id: int,
     db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
+user: User = Depends(get_current_hr_user),
 ):
-    user = get_current_hr_user(db, current_user)
-
     candidate = get_owned_candidate(
         db,
         candidate_id,

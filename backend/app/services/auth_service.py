@@ -31,10 +31,11 @@ def build_user(
     Build a User model with a securely hashed password.
     """
     return User(
-        email=email,
-        hashed_password=prepare_user_password(password),
-        full_name=full_name,
-    )
+    email=email,
+    hashed_password=prepare_user_password(password),
+    full_name=full_name,
+    role="CANDIDATE",
+)
 def register_user(
     db: Session,
     email: str,

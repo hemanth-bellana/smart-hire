@@ -7,7 +7,7 @@ from app.api.routes.jobs import router as jobs_router
 from app.core.config import settings
 from app.api.routes.resumes import router as resumes_router
 from app.api.routes.screening import router as screening_router
-
+from app.api.routes.email import router as email_router
 app = FastAPI(
     title=settings.APP_NAME,
     description="AI-powered HR recruitment and resume screening API",
@@ -33,7 +33,7 @@ app.include_router(jobs_router)
 app.include_router(resumes_router)
 app.include_router(screening_router)
 app.include_router(candidates_router)
-
+app.include_router(email_router)
 @app.get("/")
 def root():
     return {

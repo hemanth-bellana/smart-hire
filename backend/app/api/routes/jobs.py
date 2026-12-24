@@ -3,7 +3,6 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
 from app.models.user import User
-from app.repositories.job_repository import get_job_by_id
 from app.schemas.job import JobCreate, JobResponse
 from app.services.job_service import (
     create_new_job,
@@ -25,24 +24,12 @@ router = APIRouter(
 def create_job(
     job_data: JobCreate,
     db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
-    user = (
-        db.query(User)
-        .filter(User.email == current_user)
-        .first()
-    )
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
     return create_new_job(
         db=db,
         job_data=job_data,
-        created_by=user.id,
+        created_by=current_user.id,
     )
 
 
@@ -52,23 +39,11 @@ def create_job(
 )
 def list_jobs(
     db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
-    user = (
-        db.query(User)
-        .filter(User.email == current_user)
-        .first()
-    )
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
     return get_user_jobs(
         db=db,
-        created_by=user.id,
+        created_by=current_user.id,
     )
 
 
@@ -79,24 +54,12 @@ def list_jobs(
 def get_job(
     job_id: int,
     db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
-    user = (
-        db.query(User)
-        .filter(User.email == current_user)
-        .first()
-    )
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
     job = get_user_job(
         db=db,
         job_id=job_id,
-        created_by=user.id,
+        created_by=current_user.id,
     )
 
     if job is None:
